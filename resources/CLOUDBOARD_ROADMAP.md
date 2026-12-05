@@ -16,15 +16,15 @@
 
 ## Progress overview
 
-| Phase | Status |
-| --- | --- |
-| 1. Project foundation | ✅ Complete |
-| 1.5. Hosting and initial CI/CD | ✅ Complete |
-| 2. Cognito and Google authentication | ✅ Complete |
-| 3. DynamoDB and AppSync API | 🟡 In progress (learning/data design) |
-| 4. Lambda and API Gateway | ⬜ Planned |
-| 5. Testing and CI/CD improvements | ⬜ Planned |
-| 6. Production readiness | ⬜ Planned |
+| Phase                                | Status                                                                                                     |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| 1. Project foundation                | ✅ Complete                                                                                                |
+| 1.5. Hosting and initial CI/CD       | ✅ Complete                                                                                                |
+| 2. Cognito and Google authentication | ✅ Complete                                                                                                |
+| 3. DynamoDB and AppSync API          | 🟡 In progress (models, auth and CRUD built on `feat/phase-3-projects-tasks`; verification and merge open) |
+| 4. Lambda and API Gateway            | ⬜ Planned                                                                                                 |
+| 5. Testing and CI/CD improvements    | ⬜ Planned                                                                                                 |
+| 6. Production readiness              | ⬜ Planned                                                                                                 |
 
 ## Phase 1 — Project foundation ✅
 
@@ -72,36 +72,39 @@
 
 **Objective:** Persist projects and tasks, and enforce per-user access.
 
-### 3.1 — DynamoDB fundamentals and data design (in progress)
+### 3.1 — DynamoDB fundamentals and data design
 
 - [ ] Understand primary keys, partition keys, and sort keys.
 - [ ] Compare `GetItem`, `Query`, and `Scan`.
 - [ ] Understand GSIs and how they support access patterns.
-- [ ] Define the `Project` and `Task` domain models.
+- [x] Define the `Project` and `Task` domain models.
 - [ ] Write down the key application access patterns before choosing indexes.
 
 ### 3.2 — Define data models with Amplify Gen 2
 
-- [ ] Implement `Project` in `amplify/data/resource.ts`.
-- [ ] Implement `Task` with a relationship to `Project`.
-- [ ] Configure required fields, enums, and timestamps.
-- [ ] Deploy to a development sandbox.
+- [x] Implement `Project` in `amplify/data/resource.ts`.
+- [x] Implement `Task` with a relationship to `Project` (`hasMany`/`belongsTo`; adds a GSI on `Task.projectId`).
+- [x] Configure required fields, enums, and timestamps (`TaskStatus` enum; `createdAt`/`updatedAt` added by Amplify).
+- [x] Deploy to a development sandbox.
 - [ ] Inspect the generated AppSync schema, resolvers, and DynamoDB tables.
 
 ### 3.3 — Authorization
 
-- [ ] Add Cognito owner-based authorization (`allow.owner()`).
+- [x] Add Cognito owner-based authorization (`allow.owner()`), with the `owner` field limited to read/delete so records can't be reassigned.
 - [ ] Verify one user cannot access another user's records.
 - [ ] Prevent tasks from referencing projects the caller cannot access.
 - [ ] Understand authorization at the AppSync layer vs. IAM at the database layer.
 
 ### 3.4 — Project and Task CRUD
 
-- [ ] Create, list, update, and delete projects.
-- [ ] Create, list, update, and delete tasks within a project.
-- [ ] Add task status, priority, and optional due date.
-- [ ] Handle loading, empty, and error states in Next.js.
-- [ ] Validate inputs and support pagination where appropriate.
+- [x] Create, list, update, and delete projects (delete removes the project's tasks first, non-atomically).
+- [x] Create, list, update, and delete tasks within a project, on a To do / In progress / Done board.
+- [x] Add task status and optional due date.
+- [ ] Add task priority.
+- [x] Handle empty and error states (empty project list and columns, inline action errors, another user's project returns 404).
+- [ ] Add loading states (no `loading.tsx` yet).
+- [x] Validate inputs in Server Actions (required fields, length limits, date format).
+- [ ] Support pagination (lists read one page of up to 100 items).
 
 ### 3.5 — Verify and deploy
 
@@ -166,4 +169,4 @@
 
 ## Current next action
 
-**Phase 3.1:** Finalize `Project` / `Task` access patterns and data model, then proceed to **Phase 3.2** to implement and inspect the Amplify Gen 2 data schema.
+**Phase 3.5:** Inspect the generated AppSync schema and DynamoDB tables in the sandbox, run the two-account authorization test, then add task priority and the task → project ownership check before merging `feat/phase-3-projects-tasks` into `main`.
